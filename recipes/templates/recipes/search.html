@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Recipe Generator</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * { box-sizing: border-box; }
+        body { 
+            font-family: Arial, sans-serif; 
+            max-width: 800px; 
+            margin: 0 auto; 
+            padding: 15px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .search-box { 
+            margin: 20px 0; 
+            padding: 15px;
+            background: #e8f5e8;
+            border-radius: 8px;
+        }
+        input[type="text"], select {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        button { 
+            width: 100%;
+            padding: 12px; 
+            background: #28a745; 
+            color: white; 
+            border: none; 
+            border-radius: 5px;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        button:hover { background: #218838; }
+        .recipe { 
+            border: 1px solid #ddd; 
+            padding: 15px; 
+            margin: 15px 0; 
+            border-radius: 8px;
+            background: white;
+        }
+        .filters {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 10px 0;
+        }
+        .filter-btn {
+            padding: 5px 10px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .filter-btn.active {
+            background: #28a745;
+        }
+        @media (min-width: 768px) {
+            .search-row {
+                display: flex;
+                gap: 10px;
+            }
+            .search-row input, .search-row select {
+                flex: 1;
+            }
+            button { width: auto; margin-top: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🍳 Smart Recipe Generator</h1>
+        <p>Find recipes based on ingredients you have!</p>
+        
+        <div class="search-box">
+            <form method="get">
+                <div class="search-row">
+                    <input type="text" name="ingredients" 
+                           placeholder="Enter ingredients (e.g., chicken, rice, tomato)" 
+                           value="{{ search_query }}">
+                    <select name="dietary">
+                        <option value="">All Dietary</option>
+                        <option value="vegetarian" {% if dietary_filter == 'vegetarian' %}selected{% endif %}>Vegetarian</option>
+                        <option value="vegan" {% if dietary_filter == 'vegan' %}selected{% endif %}>Vegan</option>
+                        <option value="gluten-free" {% if dietary_filter == 'gluten-free' %}selected{% endif %}>Gluten-Free</option>
+                    </select>
+                    <button type="submit">🔍 Find Recipes</button>
+                </div>
+            </form>
+            
+            <div class="filters">
+                <small>Quick filters: </small>
+                <a href="?ingredients={{ search_query }}&dietary=vegetarian" class="filter-btn {% if dietary_filter == 'vegetarian' %}active{% endif %}">Vegetarian</a>
+                <a href="?ingredients={{ search_query }}&dietary=gluten-free" class="filter-btn {% if dietary_filter == 'gluten-free' %}active{% endif %}">Gluten-Free</a>
+                <a href="?" class="filter-btn">Show All</a>
+            </div>
+        </div>
+
+        {% if recipes %}
+            <h3>📋 Found {{ recipes|length }} recipe(s)</h3>
+            {% for recipe in recipes %}
+            <div class="recipe">
+                <h3>{{ recipe.name }}</h3>
+                <p><strong>🥗 Ingredients:</strong> {{ recipe.ingredients }}</p>
+                <p><strong>👩‍🍳 Instructions:</strong> {{ recipe.instructions }}</p>
+                <p><strong>⏱️ Time:</strong> {{ recipe.cooking_time }} mins | 
+                   <strong>📊 Difficulty:</strong> {{ recipe.difficulty }} | 
+                   <strong>🌱 Dietary:</strong> {{ recipe.dietary }}</p>
+            </div>
+            {% endfor %}
+        {% else %}
+            {% if search_query or dietary_filter %}
+                <p>❌ No recipes found for your search.</p>
+                <p><a href="?">Show all recipes</a></p>
+            {% else %}
+                <p>👉 Enter ingredients or use filters to find recipes!</p>
+            {% endif %}
+        {% endif %}
+    </div>
+</body>
+</html>
